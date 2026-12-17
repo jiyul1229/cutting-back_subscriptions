@@ -89,18 +89,32 @@ export function usageSummary(logs: UsageLog[], subscriptionId: string, today = n
 // TODO(코어 엔진): 메모 텍스트 부정 신호 분석(LLM/키워드), F6 민감도 조정 반영
 const NEGATIVE_KEYWORDS = ['안 봄', '안봄', '재미없', '안 씀', '안씀', '해지'];
 
+/**
+ * 저이용 판단 기준.
+ * minObservationDays: 등록 후 이 기간이 지나야 경고한다. 0이면 등록 직후부터 경고한다
+ * (지금은 체크인 기록을 바로 확인할 수 있도록 0. 실서비스에서는 30 정도로 올릴 것).
+ */
+export const LOW_USAGE_RULE = { maxUses: 2, minObservationDays: 0 };
+
+/** 저이용 경고의 대표 문구 (알림·분석·홈 화면이 같은 문구를 쓴다) */
+export const LOW_USAGE_MESSAGE = '이용이 적어요. 해지를 고려해 보세요';
+
 /** PRD F3 초안: 90일 이용 0~2회 → 후보, 메모 부정 신호는 보조 근거 */
 export function detectLowUsage(
   subs: Subscription[],
   logs: UsageLog[],
   today = new Date(),
-  opts = { maxUses: 2, minObservationDays: 30 },
+  opts = LOW_USAGE_RULE,
 ): LowUsageWarning[] {
   return subs
     .filter((s) => s.trackUsage && s.decision !== 'cancel')
-    // 등록 직후엔 기록이 없어 무조건 0회 → 관찰 기간이 지나야 경고
     // TODO(코어 엔진): 관찰 기간 < 90일일 때 이용 횟수를 기간 비율로 보정할지 결정
-    .filter((s) => today.getTime() - new Date(s.createdAt).getTime() >= opts.minObservationDays * DAY)
+    // 관찰 기간 0이면 나이를 보지 않는다 (today가 0시로 잘려 들어오면 오늘 등록분이 음수가 되므로)
+    .filter(
+      (s) =>
+        opts.minObservationDays <= 0 ||
+        today.getTime() - new Date(s.createdAt).getTime() >= opts.minObservationDays * DAY,
+    )
     .map((s) => {
       const uses = usageCount(logs, s.id, 90, today);
       const reasons: string[] = [];
@@ -189,7 +203,7 @@ export function buildNotifications(
         id: `low-${s.id}`,
         kind: 'lowUsage',
         subscriptionId: s.id,
-        title: `${s.name}, 잘 쓰고 있나요?`,
+        title: `${s.name} ${LOW_USAGE_MESSAGE}`,
         body:
           warn.reasons.join(' · ') +
           (warn.costPerUse !== null ? ` · 이용 단가 ${formatWon(warn.costPerUse)}/회` : ''),

@@ -173,7 +173,12 @@ export function SubscriptionDetailModal({ visible, subscription, onClose, onDele
       </KeyboardAvoidingView>
 
       {/* 삭제 확인 경고 팝업 */}
-      <Modal visible={showDeleteConfirm} transparent animationType="fade">
+      <Modal
+        visible={showDeleteConfirm}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDeleteConfirm(false)}
+      >
         <View style={styles.confirmBackdrop}>
           <View style={styles.confirmBox}>
             <View style={styles.warningIconBox}>

@@ -115,6 +115,7 @@ export function AppStoreProvider({
         guarded(async () => {
           await repo.removeSubscription(id);
           setSubs((prev) => prev.filter((s) => s.id !== id));
+          setLogs((prev) => prev.filter((l) => l.subscriptionId !== id));
         }),
       checkIn: (subscriptionId, note) =>
         guarded(async () => {

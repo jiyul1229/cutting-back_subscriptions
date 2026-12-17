@@ -5,7 +5,16 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SubscriptionDetailModal } from '@/components/SubscriptionDetailModal';
 import { AppHeader, EmptyState } from '@/components/ui';
-import { formatWon, myAmount, nextBillingDate, splitCountOf, totalMonthly, usageCount } from '@/domain/engine';
+import {
+  detectLowUsage,
+  formatWon,
+  LOW_USAGE_MESSAGE,
+  myAmount,
+  nextBillingDate,
+  splitCountOf,
+  totalMonthly,
+  usageCount,
+} from '@/domain/engine';
 import { type Category, type Subscription } from '@/domain/types';
 import { useAppStore } from '@/store/AppStore';
 import { colors, font, radius, space } from '@/theme/tokens';
@@ -21,8 +30,12 @@ const CATEGORY_COLORS: Record<Category, { bg: string; text: string }> = {
 };
 
 export default function Home() {
-  const { subscriptions, usageLogs, removeSubscription, checkIn } = useAppStore();
+  const { subscriptions, usageLogs, settings, removeSubscription, checkIn } = useAppStore();
   const [selectedSub, setSelectedSub] = useState<Subscription | null>(null);
+  // PRD F3: 설정에서 '해지 추천'을 끄면 경고도 숨긴다
+  const lowUsageIds = new Set(
+    settings.recommendations ? detectLowUsage(subscriptions, usageLogs).map((w) => w.subscriptionId) : [],
+  );
   
   const goAdd = () => router.push('/subscription/new');
 
@@ -108,6 +121,13 @@ export default function Home() {
                       최근 30일 {usageCount(usageLogs, item.id, 30)}회 이용
                     </Text>
                   )}
+                  {/* PRD F3: 저이용 경고 */}
+                  {lowUsageIds.has(item.id) && (
+                    <View style={styles.warnRow}>
+                      <Feather name="alert-circle" size={12} color={colors.danger} />
+                      <Text style={styles.warnText}>{LOW_USAGE_MESSAGE}</Text>
+                    </View>
+                  )}
                 </View>
 
                 <View style={{ alignItems: 'flex-end', marginRight: space.sm }}>
@@ -171,6 +191,8 @@ const styles = StyleSheet.create({
   itemIconBox: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   itemIconText: { fontWeight: '800', fontSize: 16 },
   usageText: { marginTop: 2, color: colors.primary },
+  warnRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  warnText: { fontSize: 12, fontWeight: '700', color: colors.danger },
   checkInBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
   checkInText: { fontSize: 12, fontWeight: '700', color: colors.primary },
 });

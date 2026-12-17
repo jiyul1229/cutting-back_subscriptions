@@ -76,7 +76,11 @@ export const localRepository: Repository = {
     return next;
   },
   async removeSubscription(id) {
-    await writeJson(KEY.subs, (await loadSubs()).filter((s) => s.id !== id));
+    // 구독의 이용 기록도 함께 지운다 (남겨두면 쓸모없는 데이터만 쌓인다)
+    await Promise.all([
+      writeJson(KEY.subs, (await loadSubs()).filter((s) => s.id !== id)),
+      writeJson(KEY.logs, (await loadLogs()).filter((l) => l.subscriptionId !== id)),
+    ]);
   },
   async addUsageLog(subscriptionId, note) {
     const log: UsageLog = { id: uid(), subscriptionId, at: new Date().toISOString(), note };

@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppHeader, EmptyState, SegmentedControl } from '@/components/ui';
-import { detectLowUsage, formatWon, myAmount, totalMonthly } from '@/domain/engine';
+import { detectLowUsage, formatWon, LOW_USAGE_MESSAGE, myAmount, totalMonthly } from '@/domain/engine';
 import { CATEGORY_LABEL, type Category } from '@/domain/types';
 import { useAppStore } from '@/store/AppStore';
 import { colors, font, radius, space } from '@/theme/tokens';
@@ -40,7 +40,7 @@ export default function Analysis() {
   const totalSavingsMonthly = warnings.reduce((sum, w) => {
     const s = subscriptions.find((x) => x.id === w.subscriptionId);
     return sum + (s ? myAmount(s) : 0);
-  }, 26900); // 시안의 26,900원 기준 반영
+  }, 0);
 
   // SVG 도넛 차트 계산용 변수
   const size = 120;
@@ -159,6 +159,7 @@ export default function Analysis() {
                         </View>
                         <View style={{ flex: 1, marginLeft: space.md }}>
                           <Text style={font.label}>{s.name}</Text>
+                          <Text style={[font.caption, styles.warnText]}>{LOW_USAGE_MESSAGE}</Text>
                           <Text style={[font.caption, { marginTop: 2 }]}>
                             {w.reasons.join(', ')}
                           </Text>
@@ -261,6 +262,7 @@ export default function Analysis() {
                         </View>
                         <View style={{ flex: 1, marginLeft: space.md }}>
                           <Text style={font.label}>{s.name}</Text>
+                          <Text style={[font.caption, styles.warnText]}>{LOW_USAGE_MESSAGE}</Text>
                           <Text style={[font.caption, { marginTop: 2 }]}>
                             {w.reasons.join(', ')}
                           </Text>
@@ -362,4 +364,5 @@ const styles = StyleSheet.create({
   },
   warningIconText: { fontWeight: '800', fontSize: 16 },
   saveBadgeText: { fontSize: 12, fontWeight: '700', color: '#00C73C' },
+  warnText: { marginTop: 2, color: colors.danger, fontWeight: '700' },
 });
