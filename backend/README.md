@@ -9,8 +9,8 @@ Expo React Native/TypeScript에서 호출하는 single-user MVP입니다.
 빈 DB에 예시 구독 8개, 최근 5개월 결제, 최근 90일 이용 기록을 넣습니다(오늘 날짜 기준).
 
 ```powershell
-py -3 -m app.seed_demo                      # 기본 DB(subscriptions.db)
-py -3 -m app.seed_demo --database demo.db   # 다른 DB 파일
+.\.venv\Scripts\python.exe -m app.seed_demo                      # 기본 DB(subscriptions.db)
+.\.venv\Scripts\python.exe -m app.seed_demo --database demo.db   # 다른 DB 파일
 ```
 
 해지 추천은 넷플릭스·리디셀렉트, 절약 가능 금액은 월 26,900원 / 연 322,800원으로 Figma 시안과 같습니다.
@@ -19,7 +19,7 @@ py -3 -m app.seed_demo --database demo.db   # 다른 DB 파일
 
 ## 설치와 실행
 
-Windows PowerShell, 프로젝트 루트:
+Windows PowerShell, `backend` 폴더에서:
 
 ```powershell
 py -3 -m venv .venv
@@ -39,7 +39,7 @@ macOS/Linux는 `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requ
 - 상태 확인: `<Base URL>/health` → `{"status":"ok"}`
 - 실행 가능한 API 문서: `<Base URL>/docs`
 - 스키마: `<Base URL>/openapi.json`
-- 기본 DB: 프로젝트 루트 `subscriptions.db`. 빈 DB는 시작 시 테이블을 만듭니다.
+- 기본 DB: `backend/subscriptions.db`. 빈 DB는 시작 시 테이블을 만듭니다.
 - 이전 DB는 아래 마이그레이션 절차가 필요합니다. 자동 삭제/변환하지 않습니다.
 - /health는 서버 응답 확인용이며 DB 상태 검사는 아닙니다.
 
@@ -67,7 +67,7 @@ Expo 서버와 FastAPI는 별도입니다. Expo의 --tunnel은 FastAPI 8000 포�
 | 변수 | 기본값 / 용도 |
 | --- | --- |
 | CORS_ALLOW_ORIGINS | http://localhost:8081,http://127.0.0.1:8081 |
-| SUBSCRIPTION_DB_PATH | 생략 시 프로젝트 루트 subscriptions.db |
+| SUBSCRIPTION_DB_PATH | 생략 시 backend/subscriptions.db |
 | USAGE_EVALUATION_DAYS | 30. data_status의 관찰 기간 기준이며 30/60/90 중 선택 |
 | MEMO_ANALYSIS | keyword(기본) 또는 ai. ai면 Claude로 메모를 분석(아래 "메모 분석" 참고) |
 
